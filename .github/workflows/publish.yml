@@ -1,8 +1,10 @@
 name: Publish to npm (with provenance)
 
 # Publishes the package to npm with an npm provenance attestation whenever a
-# version tag (e.g. 0.1.1) is pushed. Provenance is required for n8n verified
-# community node submissions.
+# version tag (e.g. 0.2.0, no "v") is pushed. The tag must equal the version in
+# package.json, and that version must not be on npm yet. Needs the repository
+# secret NPM_TOKEN. Provenance is required for n8n verified community node
+# submissions.
 on:
   push:
     tags:
@@ -25,8 +27,44 @@ jobs:
           node-version: "lts/*"
           registry-url: "https://registry.npmjs.org"
 
+      - name: NPM_TOKEN must be set
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NPM_TOKEN" ]; then
+            echo "::error::The repository secret NPM_TOKEN is not set. Add an npm token with publish rights for n8n-nodes-hydradb, then push the tag again."
+            exit 1
+          fi
+
+      - name: Tag must equal the package version
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Version must not be on npm yet
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if out=$(npm view "n8n-nodes-hydradb@$VERSION" version 2>&1); then
+            if [ -n "$out" ]; then
+              echo "::error::n8n-nodes-hydradb $VERSION is already on npm. npm never accepts a version twice; bump the version."
+              exit 1
+            fi
+          elif ! printf '%s' "$out" | grep -q E404; then
+            echo "::error::Could not check npm for n8n-nodes-hydradb $VERSION: $out"
+            exit 1
+          fi
+
       - name: Install dependencies
         run: npm install
+
+      - name: Type check
+        run: npm run lint
 
       - name: Build
         run: npm run build
