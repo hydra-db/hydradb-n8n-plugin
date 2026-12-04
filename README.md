@@ -11,7 +11,15 @@ dependency-free and uses n8n's built-in HTTP helper.
 | Operation | What it does |
 |-----------|--------------|
 | Ingest    | Store a note as knowledge (`text` + optional `title`). |
-| Query     | Recall relevant context for a query; returns one item per chunk, with the stored text, score, title, and id. **Kind = Knowledge** reads what Ingest writes. **Kind = Memory** reads memories that other HydraDB tools write (Ingest never writes memories), and needs version 0.2.0 or later. |
+| Query     | Recall relevant context for a query; returns one item per chunk, with the stored text, score, title, and id. **Kind = Knowledge** reads what Ingest writes. **Kind = Memory** reads memories that other HydraDB tools write (Ingest never writes memories), and needs version 0.2.0 (see [Release status](#release-status)). |
+
+## Release status
+
+This README is for version 0.2.0. Version 0.2.0 is not on npm yet. The
+Community Nodes install below gets 0.1.4. In 0.1.4, **Kind = Memory** does not
+work: the query returns knowledge, not memories. Ingest and **Kind =
+Knowledge** work in 0.1.4. To use **Kind = Memory** before 0.2.0 is on npm,
+use [Build from source](#build-from-source-contributors).
 
 ## Credentials
 
@@ -30,7 +38,8 @@ The connection is verified against `GET /databases`.
 
 1. In n8n, open **Settings > Community Nodes**.
 2. Select **Install a community node**. Enter `n8n-nodes-hydradb`, accept the
-   risk note, and select **Install**.
+   risk note, and select **Install**. This installs the latest version on npm
+   (0.1.4 today, see [Release status](#release-status)).
 3. Add the **HydraDB** node from the node panel.
 
 n8n 3.x installs only the community nodes that n8n has verified, unless the
