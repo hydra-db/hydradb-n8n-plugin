@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-hydradb",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "n8n community node for HydraDB: ingest knowledge and recall context.",
   "keywords": ["n8n-community-node-package", "hydradb", "memory", "retrieval"],
   "license": "MIT",
