@@ -6,6 +6,8 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 
+import { version } from '../package.json';
+
 /**
  * HydraDB API credentials: an API key, the target database (tenant), and an
  * optional collection scope and base URL. The key is sent as a Bearer token.
@@ -57,6 +59,8 @@ export class HydraDbApi implements ICredentialType {
 			headers: {
 				Authorization: '=Bearer {{$credentials.apiKey}}',
 				'API-Version': '2',
+				// Names this node on every request, so HydraDB counts it as plugin traffic.
+				'X-HydraDB-Client': `hydradb-n8n-plugin/${version}`,
 			},
 		},
 	};
